@@ -93,6 +93,8 @@ pub struct CosmicCompConfig {
     pub autotile_behavior: TileBehavior,
     /// Active hint enabled
     pub active_hint: bool,
+    /// Keep sticky windows above other windows, otherwise only while they are focused
+    pub sticky_on_top: bool,
     /// Enables changing keyboard focus to windows when the cursor passes into them
     pub focus_follows_cursor: bool,
     /// Enables warping the cursor to the focused window when focus changes due to keyboard input
@@ -147,6 +149,7 @@ impl Default for CosmicCompConfig {
             autotile: Default::default(),
             autotile_behavior: Default::default(),
             active_hint: true,
+            sticky_on_top: true,
             focus_follows_cursor: false,
             cursor_follows_focus: false,
             focus_follows_cursor_delay: 250,

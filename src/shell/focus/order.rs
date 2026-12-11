@@ -230,6 +230,12 @@ fn render_input_order_internal<R: 'static>(
         focus_stack_is_valid_fullscreen && !overview_is_open
     };
     let has_fullscreen = fullscreen.is_some() && !overview_is_open;
+    let sticky_on_top = shell.sticky_on_top
+        || matches!(
+            seat.get_keyboard().unwrap().current_focus(),
+            Some(KeyboardFocusTarget::Element(mapped))
+                if set.sticky_layer.mapped().any(|m| m == &mapped)
+        );
 
     let (previous, current_offset) = match previous.as_ref() {
         Some((previous, previous_idx, start)) => {
@@ -417,7 +423,7 @@ fn render_input_order_internal<R: 'static>(
     }
 
     // sticky windows
-    if element_filter != ElementFilter::LayerShellOnly {
+    if element_filter != ElementFilter::LayerShellOnly && sticky_on_top {
         callback(Stage::Sticky(&set.sticky_layer))?;
     }
 
@@ -437,6 +443,11 @@ fn render_input_order_internal<R: 'static>(
                 workspace,
                 offset: *offset,
             })?;
+        }
+
+        // sticky windows below the workspace windows
+        if !sticky_on_top {
+            callback(Stage::Sticky(&set.sticky_layer))?;
         }
     }
 
